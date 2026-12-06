@@ -1,71 +1,128 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#080808">
-  <meta name="description" content="1Code AI — your personal AI assistant.">
-  <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/icon-192.png">
-  <link rel="stylesheet" href="/styles.css">
-  <title>1Code AI</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102b57">
+<title>1Code Monthly Budget 2027</title>
+<style>
+:root{--navy:#102b57;--blue:#1769e8;--pale:#f2f6fc;--ink:#17243a;--muted:#718096;--green:#16864a;--red:#d94848;--line:#e4eaf2}
+*{box-sizing:border-box}body{margin:0;background:#e8eef7;color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.app{width:min(100%,480px);min-height:100vh;margin:auto;background:var(--pale);box-shadow:0 0 32px #17243a18;padding-bottom:22px}
+header{background:linear-gradient(135deg,#102b57,#1769e8);color:#fff;padding:22px 18px 18px;border-radius:0 0 24px 24px}
+.topline{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:850;letter-spacing:.2px;font-size:19px}.year{font-size:12px;background:#ffffff24;padding:6px 10px;border-radius:20px}
+header h1{font-size:25px;margin:20px 0 4px}header p{margin:0;color:#dce8ff;font-size:13px}
+main{padding:16px}.monthbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.monthbar h2{font-size:20px;margin:0;text-align:center;flex:1}.navbtn{border:0;background:#fff;color:var(--blue);width:38px;height:38px;border-radius:12px;font-size:22px;box-shadow:0 2px 8px #1c355315;cursor:pointer}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#fff;padding:14px;border-radius:16px;box-shadow:0 3px 12px #17243a0a;border:1px solid var(--line)}.metric small{color:var(--muted);display:block;font-weight:650;font-size:12px}.metric strong{display:block;font-size:20px;margin-top:5px;overflow-wrap:anywhere}.metric.balance{grid-column:1/-1;background:linear-gradient(110deg,#087d45,#19a65b);color:#fff;border:0}.metric.balance small{color:#d8ffea}.metric.balance strong{font-size:27px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:15px;margin-top:13px;box-shadow:0 3px 12px #17243a08}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.panel h3{margin:0;font-size:15px}.btn{border:0;background:var(--blue);color:#fff;padding:10px 13px;border-radius:11px;font-weight:700;cursor:pointer}.btn.secondary{background:#eaf1ff;color:#1456b7}.btn.danger{background:#fff0f0;color:#bd3434}.btn:focus,.navbtn:focus,input:focus,select:focus{outline:3px solid #83b4ff;outline-offset:2px}
+.budgetrow{margin:12px 0}.budgetlabel{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:6px}.track{height:9px;background:#edf1f6;border-radius:20px;overflow:hidden}.fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#1769e8,#56a0ff)}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input,.field select{width:100%;border:1px solid #d9e1ed;border-radius:10px;padding:11px;background:#fff;color:var(--ink);font:inherit;min-width:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.transactions{display:flex;flex-direction:column;gap:0}.tx{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-top:1px solid var(--line)}.tx:first-child{border-top:0}.txname{font-weight:700;font-size:13px}.txmeta{font-size:11px;color:var(--muted)}.txright{text-align:right;white-space:nowrap}.amount.income{color:var(--green);font-weight:800}.amount.expense{color:var(--red);font-weight:800}.txbuttons{display:flex;gap:4px;margin-top:4px;justify-content:flex-end}.tiny{font-size:11px;padding:4px 7px;border-radius:7px;border:0;background:#eef3fa;cursor:pointer;color:#35506f}
+.empty{color:var(--muted);font-size:13px;text-align:center;padding:18px 6px}
+.tabs{display:flex;gap:7px;overflow:auto;margin:0 0 13px}.tab{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:20px;padding:8px 12px;font-size:12px;font-weight:700;color:#52627a;cursor:pointer}.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.notice{font-size:11px;color:var(--muted);margin:12px 2px 0;text-align:center}footer{text-align:center;color:#7a8798;font-size:11px;padding:16px}
+.modalback{position:fixed;inset:0;background:#0c1d36a8;display:none;align-items:flex-end;justify-content:center;padding:12px;z-index:5}.modalback.show{display:flex}.modal{width:min(100%,460px);background:#fff;border-radius:20px;padding:18px;max-height:90vh;overflow:auto}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.modalhead h3{margin:0}.close{border:0;background:#eef2f7;border-radius:9px;padding:7px 10px;cursor:pointer}
+@media(min-width:600px){body{padding:20px 0}.app{border-radius:25px;overflow:hidden;min-height:calc(100vh - 40px)}}
+@media print{body{background:#fff}.app{box-shadow:none;width:100%}header{print-color-adjust:exact}.actions,.navbtn,.tabs,footer button{display:none!important}.panel,.metric{break-inside:avoid}}
+</style>
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar" aria-label="Chat history">
-      <div class="side-brand"><span class="brand-mark">1</span><span>1Code AI</span></div>
-      <button class="new-chat side-new" id="newChatSide"><span>＋</span> New chat</button>
-      <div class="history-label">RECENT</div>
-      <div id="historyList" class="history-list"></div>
-      <div class="side-bottom">
-        <button class="side-link" id="themeToggle">◐ <span>Switch appearance</span></button>
-        <button class="side-link" id="clearHistory">⌫ <span>Clear chat history</span></button>
-        <div class="side-footer">1Code © 2026</div>
-      </div>
-    </aside>
-
-    <main class="main">
-      <header class="topbar">
-        <button class="icon-button mobile-only" id="menuButton" aria-label="Open menu">☰</button>
-        <div class="top-brand"><span class="brand-mark">1</span><span>1Code <b>AI</b></span></div>
-        <div class="top-actions">
-          <span class="model-pill"><i></i> AI Assistant</span>
-          <button class="icon-button" id="newChatTop" aria-label="New chat" title="New chat">＋</button>
-        </div>
-      </header>
-
-      <section class="chat-area" id="chatArea">
-        <div class="welcome" id="welcome">
-          <div class="welcome-icon"><span>✳</span></div>
-          <p class="eyebrow">YOUR PERSONAL AI ASSISTANT</p>
-          <h1>What can I help<br><em>you with?</em></h1>
-          <p class="welcome-copy">Ask a question, explore an idea, or get help creating something.</p>
-          <div class="suggestions">
-            <button class="suggestion" data-prompt="Help me build a website using HTML, CSS and JavaScript."><span>⌘</span><b>Build a website</b><small>HTML, CSS and JavaScript</small><i>↗</i></button>
-            <button class="suggestion" data-prompt="Give me five practical business ideas I can start on a small budget."><span>✧</span><b>Explore business ideas</b><small>Plan your next project</small><i>↗</i></button>
-            <button class="suggestion" data-prompt="Explain a complicated topic in simple terms."><span>◉</span><b>Learn something new</b><small>Clear, simple explanations</small><i>↗</i></button>
-            <button class="suggestion" data-prompt="Help me write a professional email."><span>✎</span><b>Write something</b><small>Emails, plans and more</small><i>↗</i></button>
-          </div>
-        </div>
-        <div id="messages" class="messages" aria-live="polite"></div>
-      </section>
-
-      <section class="composer-wrap">
-        <form id="chatForm" class="composer">
-          <textarea id="messageInput" rows="1" maxlength="12000" placeholder="Message 1Code AI..." aria-label="Message 1Code AI"></textarea>
-          <div class="composer-bottom">
-            <span class="composer-hint">AI can make mistakes. Check important information.</span>
-            <button id="sendButton" class="send-button" type="submit" aria-label="Send message">↑</button>
-          </div>
-        </form>
-        <footer class="app-footer">1Code © 2026</footer>
-      </section>
-    </main>
-  </div>
-  <div id="toast" class="toast" role="status"></div>
-  <script src="/app.js" defer></script>
+<div class="app">
+<header>
+ <div class="topline"><div class="brand">1Code <span style="font-weight:400">Finance</span></div><div class="year">2027 PLANNER</div></div>
+ <h1>Monthly Budget</h1><p>Plan smarter. Spend mindfully. Save more.</p>
+</header>
+<main>
+ <div class="monthbar"><button class="navbtn" id="prev" aria-label="Previous month">‹</button><h2 id="monthTitle">January 2027</h2><button class="navbtn" id="next" aria-label="Next month">›</button></div>
+ <div class="tabs" id="monthTabs"></div>
+ <section class="cards">
+  <div class="metric"><small>Total income</small><strong id="incomeTotal">$0.00</strong></div>
+  <div class="metric"><small>Total expenses</small><strong id="expenseTotal">$0.00</strong></div>
+  <div class="metric balance"><small>Remaining balance</small><strong id="balanceTotal">$0.00</strong></div>
+ </section>
+ <section class="panel">
+  <div class="panelhead"><h3>Monthly budget limits</h3><button class="btn secondary" id="editBudgets">Set limits</button></div>
+  <div id="budgetOverview"></div>
+ </section>
+ <section class="panel">
+  <div class="panelhead"><h3>Quick add transaction</h3><span style="font-size:11px;color:#718096">For selected month</span></div>
+  <form id="transactionForm">
+   <div class="formgrid">
+    <div class="field full"><label for="description">Description</label><input id="description" maxlength="60" placeholder="e.g. Grocery shopping" required></div>
+    <div class="field"><label for="amount">Amount (CAD)</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></div>
+    <div class="field"><label for="type">Type</label><select id="type"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+    <div class="field"><label for="category">Category</label><select id="category"></select></div>
+    <div class="field"><label for="date">Date</label><input id="date" type="date" required></div>
+   </div>
+   <div class="actions"><button class="btn" type="submit">＋ Add transaction</button></div>
+  </form>
+ </section>
+ <section class="panel">
+  <div class="panelhead"><h3>Transactions</h3><span id="txCount" style="font-size:11px;color:#718096">0 items</span></div>
+  <div id="transactions" class="transactions"></div>
+  <div class="actions"><button class="btn secondary" id="exportCsv">Export CSV</button><button class="btn secondary" id="printReport">Print report</button></div>
+ </section>
+ <section class="panel">
+  <div class="panelhead"><h3>Savings goal</h3><button class="btn secondary" id="setGoal">Edit goal</button></div>
+  <div class="budgetlabel"><span id="goalLabel">Your savings target</span><strong id="goalProgress">$0.00 / $0.00</strong></div>
+  <div class="track"><div class="fill" id="goalFill" style="width:0%"></div></div>
+  <p class="notice" id="goalHint">Set a savings goal and track your progress each month.</p>
+ </section>
+ <p class="notice">Your data is stored locally in this browser. Export a backup regularly.</p>
+</main>
+<footer>1Code © 2026</footer>
+</div>
+<div class="modalback" id="modalBack" role="dialog" aria-modal="true">
+ <div class="modal"><div class="modalhead"><h3 id="modalTitle">Edit settings</h3><button class="close" id="closeModal">✕</button></div><div id="modalContent"></div></div>
+</div>
+<script>
+(()=>{
+const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const expenseCats=['Housing','Groceries','Transportation','Utilities','Insurance','Healthcare','Debt payments','Entertainment','Shopping','Personal care','Subscriptions','Other'];
+const incomeCats=['Salary','Freelance','Business','Investments','Benefits','Other income'];
+const KEY='1code-monthly-budget-2027-v1';
+let state=loadState(),month=0;
+function blankMonth(){return {transactions:[],budgets:{},goal:0};}
+function loadState(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.months?s:{months:Array.from({length:12},blankMonth)};}catch(e){return {months:Array.from({length:12},blankMonth)};}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).format(Number(n)||0);
+const current=()=>state.months[month];
+const totals=()=>current().transactions.reduce((a,t)=>{a[t.type]+=Number(t.amount);return a;},{income:0,expense:0});
+function dateForMonth(m){return `2027-${String(m+1).padStart(2,'0')}-01`;}
+function setupCategories(){const type=$('type').value,items=type==='income'?incomeCats:expenseCats;$('category').innerHTML=items.map(x=>`<option>${x}</option>`).join('');}
+function render(){
+ $('monthTitle').textContent=months[month]+' 2027';
+ $('monthTabs').innerHTML=months.map((m,i)=>`<button class="tab ${i===month?'active':''}" data-month="${i}">${m.slice(0,3)}</button>`).join('');
+ const t=totals(),bal=t.income-t.expense;
+ $('incomeTotal').textContent=money(t.income);$('expenseTotal').textContent=money(t.expense);$('balanceTotal').textContent=money(bal);
+ $('budgetOverview').innerHTML=expenseCats.map(c=>{const spent=current().transactions.filter(x=>x.type==='expense'&&x.category===c).reduce((a,x)=>a+Number(x.amount),0),limit=Number(current().budgets[c])||0,p=limit?Math.min(100,spent/limit*100):0;return `<div class="budgetrow"><div class="budgetlabel"><span>${c}</span><strong>${money(spent)}${limit?' / '+money(limit):' · No limit'}</strong></div><div class="track"><div class="fill" style="width:${p}%;${limit&&spent>limit?'background:#d94848':''}"></div></div></div>`}).join('');
+ const tx=[...current().transactions].sort((a,b)=>b.date.localeCompare(a.date));
+ $('txCount').textContent=tx.length+' item'+(tx.length===1?'':'s');
+ $('transactions').innerHTML=tx.length?tx.map(x=>`<div class="tx"><div><div class="txname">${esc(x.description)}</div><div class="txmeta">${esc(x.category)} · ${x.date}</div></div><div class="txright"><div class="amount ${x.type}">${x.type==='income'?'+':'−'}${money(x.amount)}</div><div class="txbuttons"><button class="tiny" data-edit="${x.id}">Edit</button><button class="tiny" data-delete="${x.id}">Delete</button></div></div></div>`).join(''):'<div class="empty">No transactions yet. Add your first income or expense above.</div>';
+ const goal=Number(current().goal)||0,saved=Math.max(0,bal),pct=goal?Math.min(100,saved/goal*100):0;
+ $('goalProgress').textContent=money(saved)+' / '+money(goal);$('goalFill').style.width=pct+'%';$('goalLabel').textContent=goal?'Savings goal progress':'Your savings target';$('goalHint').textContent=goal?(saved>=goal?'Congratulations! You reached this month’s savings target.':Math.round(pct)+'% of your monthly target reached.'):'Set a savings goal and track your progress each month.';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function openModal(title,html){$('modalTitle').textContent=title;$('modalContent').innerHTML=html;$('modalBack').classList.add('show');}
+function closeModal(){$('modalBack').classList.remove('show');}
+$('monthTabs').addEventListener('click',e=>{const b=e.target.closest('[data-month]');if(b){month=Number(b.dataset.month);$('date').value=dateForMonth(month);render();}});
+$('prev').onclick=()=>{month=(month+11)%12;$('date').value=dateForMonth(month);render();};
+$('next').onclick=()=>{month=(month+1)%12;$('date').value=dateForMonth(month);render();};
+$('type').onchange=setupCategories;
+$('date').value=dateForMonth(0);setupCategories();
+$('transactionForm').onsubmit=e=>{e.preventDefault();const date=$('date').value;if(!date||!date.startsWith('2027-')||Number(date.slice(5,7))!==month+1){alert('Choose a date within '+months[month]+' 2027.');return;}current().transactions.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),description:$('description').value.trim(),amount:Number($('amount').value),type:$('type').value,category:$('category').value,date});save();$('description').value='';$('amount').value='';render();};
+$('transactions').addEventListener('click',e=>{const del=e.target.closest('[data-delete]'),edit=e.target.closest('[data-edit]');if(del){current().transactions=current().transactions.filter(x=>x.id!==del.dataset.delete);save();render();}if(edit){const x=current().transactions.find(t=>t.id===edit.dataset.edit);if(!x)return;openModal('Edit transaction',`<form id="editForm"><div class="formgrid"><div class="field full"><label>Description</label><input name="description" required maxlength="60" value="${esc(x.description)}"></div><div class="field"><label>Amount (CAD)</label><input name="amount" type="number" min=".01" step=".01" required value="${x.amount}"></div><div class="field"><label>Type</label><select name="type"><option value="expense" ${x.type==='expense'?'selected':''}>Expense</option><option value="income" ${x.type==='income'?'selected':''}>Income</option></select></div><div class="field"><label>Category</label><select name="category">${[...expenseCats,...incomeCats].map(c=>`<option ${c===x.category?'selected':''}>${c}</option>`).join('')}</select></div><div class="field"><label>Date</label><input name="date" type="date" required value="${x.date}"></div></div><div class="actions"><button class="btn">Save changes</button></div></form>`);$('editForm').onsubmit=ev=>{ev.preventDefault();const f=new FormData(ev.target),date=f.get('date');if(!date.startsWith('2027-')||Number(date.slice(5,7))!==month+1){alert('Date must be in '+months[month]+' 2027.');return;}Object.assign(x,{description:f.get('description').trim(),amount:Number(f.get('amount')),type:f.get('type'),category:f.get('category'),date});save();closeModal();render();};}});
+$('editBudgets').onclick=()=>openModal('Set category spending limits',`<form id="budgetForm">${expenseCats.map(c=>`<div class="field" style="margin-bottom:10px"><label>${c} (CAD)</label><input type="number" min="0" step=".01" name="${c}" value="${current().budgets[c]||''}" placeholder="No limit"></div>`).join('')}<div class="actions"><button class="btn">Save monthly limits</button></div></form>`);
+$('modalContent').addEventListener('submit',e=>{if(e.target.id==='budgetForm'){e.preventDefault();const f=new FormData(e.target);expenseCats.forEach(c=>current().budgets[c]=Number(f.get(c))||0);save();closeModal();render();}});
+$('setGoal').onclick=()=>openModal('Set monthly savings goal',`<form id="goalForm"><div class="field"><label>Target amount (CAD)</label><input name="goal" type="number" min="0" step=".01" value="${current().goal||''}" placeholder="e.g. 500" required></div><div class="actions"><button class="btn">Save goal</button></div></form>`);
+$('modalContent').addEventListener('submit',e=>{if(e.target.id==='goalForm'){e.preventDefault();current().goal=Number(new FormData(e.target).get('goal'))||0;save();closeModal();render();}});
+$('closeModal').onclick=closeModal;$('modalBack').addEventListener('click',e=>{if(e.target===$('modalBack'))closeModal();});
+$('exportCsv').onclick=()=>{const rows=[['Date','Description','Type','Category','Amount CAD'],...current().transactions.map(t=>[t.date,t.description,t.type,t.category,t.amount])];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`${months[month]}-2027-budget.csv`;a.click();URL.revokeObjectURL(url);};
+$('printReport').onclick=()=>window.print();
+render();
+})();
+</script>
 </body>
 </html>
-
-
