@@ -1,155 +1,79 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#10233f">
-<title>Vehicle Fix Guide | 1Code</title>
-<style>
-:root{--navy:#10233f;--blue:#1769aa;--sky:#eaf4fc;--ink:#172437;--muted:#64748b;--line:#dce5ee;--paper:#fff;--bg:#f2f6fa;--red:#c83c43;--amber:#b66a09;--green:#16734b;--radius:20px}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-button,input,select{font:inherit}button{cursor:pointer}
-.app{width:min(100%,1100px);min-height:100vh;margin:auto;background:var(--paper);box-shadow:0 0 35px #10233f12}
-header{background:linear-gradient(135deg,#10233f,#1769aa);color:white;padding:24px clamp(18px,4vw,38px) 28px}
-.topline{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:13px;letter-spacing:.16em;font-weight:800;text-transform:uppercase;opacity:.9}.pill{border:1px solid #ffffff66;border-radius:99px;padding:5px 10px;font-size:11px}
-.hero{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:18px;margin-top:22px}.hero h1{font-size:clamp(29px,5vw,48px);line-height:1.04;margin:0 0 12px;letter-spacing:-.04em}.hero p{margin:0;color:#e1efff;max-width:520px}.heroimg{width:100%;height:160px;object-fit:cover;border-radius:18px;border:1px solid #ffffff55}
-nav{display:flex;gap:7px;padding:12px clamp(12px,3vw,28px);overflow-x:auto;border-bottom:1px solid var(--line);position:sticky;top:0;background:#ffffffed;backdrop-filter:blur(10px);z-index:5}
-nav button{border:0;background:transparent;color:#526277;padding:10px 14px;border-radius:12px;white-space:nowrap;font-weight:700;font-size:13px}
-nav button.active{background:var(--navy);color:#fff}
-main{padding:clamp(16px,3vw,30px)}.page{display:none}.page.active{display:block;animation:fade .2s ease}@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
-.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:4px 0 18px}.eyebrow{color:var(--blue);font-weight:800;font-size:11px;letter-spacing:.13em;text-transform:uppercase}.section-head h2{margin:4px 0 0;font-size:clamp(23px,3vw,30px);line-height:1.15}.muted{color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff}.card-body{padding:16px}.card h3{margin:0 0 7px;font-size:18px}.card p{margin:0 0 12px;color:var(--muted);font-size:13px}.card img{width:100%;height:142px;object-fit:cover;display:block;background:var(--sky)}.tag{display:inline-flex;border-radius:99px;padding:4px 9px;font-size:11px;font-weight:800;background:#eef3f8;color:#46566b;margin:0 5px 7px 0}.tag.red{background:#fff0f0;color:var(--red)}.tag.amber{background:#fff5e6;color:var(--amber)}.tag.green{background:#eaf7f0;color:var(--green)}
-.btn{border:0;border-radius:12px;background:var(--blue);color:white;padding:10px 14px;font-weight:750}.btn.secondary{background:#eaf2fa;color:var(--navy)}.btn.dark{background:var(--navy)}.btn.small{padding:8px 11px;font-size:12px}
-.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 16px}.toolbar input,.toolbar select,.field input,.field select{min-width:0;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;color:var(--ink)}.toolbar input{flex:1;min-width:180px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.stat{padding:15px;border-radius:16px;background:var(--sky)}.stat strong{display:block;font-size:23px;color:var(--navy)}.stat span{font-size:11px;color:var(--muted);font-weight:700}
-.notice{padding:14px 15px;border-radius:15px;background:#fff6e8;border:1px solid #f3dfbd;color:#70490e;font-size:13px;margin:16px 0}.bluebox{background:var(--sky);border-radius:17px;padding:17px;margin:14px 0}.bluebox h3{margin:0 0 7px}
-.detail{display:none;border-top:1px solid var(--line);padding:14px 16px;background:#fbfdff}.detail.open{display:block}.detail h4{margin:8px 0 4px}.detail ul{padding-left:19px;margin:5px 0 12px}.detail li{margin:4px 0;font-size:13px}
-.steps{counter-reset:step;list-style:none;padding:0;margin:12px 0}.steps li{counter-increment:step;display:flex;gap:12px;margin:12px 0;align-items:flex-start}.steps li:before{content:counter(step);background:var(--navy);color:#fff;border-radius:50%;width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;font-weight:800;font-size:12px}
-.field{display:grid;gap:6px;margin:12px 0}.field label{font-weight:750;font-size:13px}.field select,.field input{width:100%}
-.result{padding:16px;border:1px solid var(--line);border-radius:16px;margin-top:14px;background:#fbfdff}
-.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.linkcard{display:block;padding:14px;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);font-weight:750}.linkcard span{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:4px}
-footer{text-align:center;padding:22px;background:#f7f9fc;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
-.smallprint{font-size:12px;color:var(--muted)}.empty{padding:25px;text-align:center;color:var(--muted);grid-column:1/-1}
-@media(max-width:650px){.hero{grid-template-columns:1fr}.heroimg{height:125px}.grid{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:12px}.stat strong{font-size:20px}.links{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}}
-@media(min-width:900px){.heroimg{height:190px}.card img{height:170px}}
-</style>
-</head>
-<body>
-<div class="app">
-<header>
- <div class="topline"><div class="brand">1Code • Vehicle Help Centre</div><div class="pill">CANADA • PRACTICAL GUIDE</div></div>
- <div class="hero">
-  <div><h1>Vehicle problems.<br>Clearer solutions.</h1><p>Explore common car complaints, understand possible causes, and learn what to check before booking a repair.</p></div>
-  <img class="heroimg" src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1000&q=85" alt="Vehicle being inspected in an auto repair workshop">
- </div>
-</header>
-<nav aria-label="Main navigation">
- <button class="active" data-page="home">Home</button><button data-page="problems">Common Problems</button><button data-page="diagnose">Symptom Finder</button><button data-page="maintenance">Maintenance</button><button data-page="safety">Safety & Resources</button>
-</nav>
-<main>
-<section class="page active" id="home">
- <div class="section-head"><div><div class="eyebrow">Start here</div><h2>What is your vehicle doing?</h2></div><span class="tag green">5-page guide</span></div>
- <div class="grid">
-  <article class="card"><img src="https://images.unsplash.com/photo-1600705722908-bab2b8d3d2d7?auto=format&fit=crop&w=900&q=80" alt="Car dashboard warning lights"><div class="card-body"><span class="tag amber">Dashboard</span><h3>Warning lights</h3><p>Understand what a warning light may mean and when to stop driving.</p><button class="btn small" onclick="go('problems')">Explore problems</button></div></article>
-  <article class="card"><img src="https://images.unsplash.com/photo-1486006920555-c77dcf18193c?auto=format&fit=crop&w=900&q=80" alt="Mechanic working on a car engine"><div class="card-body"><span class="tag">Engine</span><h3>Engine trouble</h3><p>Rough idling, overheating, stalling and starting difficulties.</p><button class="btn small" onclick="filterCategory('Engine')">View engine issues</button></div></article>
-  <article class="card"><img src="https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=900&q=80" alt="Car tire close-up"><div class="card-body"><span class="tag">Tires & brakes</span><h3>Noise, vibration or pulling</h3><p>Learn which symptoms need prompt inspection.</p><button class="btn small" onclick="filterCategory('Brakes & tires')">Explore symptoms</button></div></article>
-  <article class="card"><img src="https://images.unsplash.com/photo-1597766353939-6e4c6b8c5a6f?auto=format&fit=crop&w=900&q=80" alt="Car battery and engine bay"><div class="card-body"><span class="tag">Electrical</span><h3>Battery & electrical</h3><p>Slow cranking, dim lights, dead battery and charging problems.</p><button class="btn small" onclick="filterCategory('Electrical')">Explore electrical</button></div></article>
- </div>
- <div class="stats"><div class="stat"><strong>20</strong><span>COMMON ISSUES</span></div><div class="stat"><strong>5</strong><span>APP SECTIONS</span></div><div class="stat"><strong>24/7</strong><span>SELF-SERVE GUIDE</span></div></div>
- <div class="notice"><strong>Important:</strong> This guide is educational, not a diagnosis. A symptom can have several causes. If a red oil-pressure or temperature warning appears, brakes or steering fail, or the vehicle feels unsafe, pull over safely, switch off the engine when appropriate, and arrange professional help.</div>
- <div class="bluebox"><h3>Not sure where to begin?</h3><p class="muted">Use the Symptom Finder to select what you notice and see possible areas to investigate.</p><button class="btn dark" onclick="go('diagnose')">Open Symptom Finder →</button></div>
-</section>
-
-<section class="page" id="problems">
- <div class="section-head"><div><div class="eyebrow">Troubleshooting library</div><h2>Common vehicle problems</h2></div><span class="smallprint">Select “View fixes” for details</span></div>
- <div class="toolbar"><input id="search" type="search" placeholder="Search a problem or symptom…" aria-label="Search problems"><select id="category" aria-label="Filter category"><option value="All">All categories</option><option>Engine</option><option>Electrical</option><option>Brakes & tires</option><option>Cooling</option><option>Transmission</option><option>Comfort</option></select></div>
- <div class="grid" id="problemGrid"></div>
-</section>
-
-<section class="page" id="diagnose">
- <div class="section-head"><div><div class="eyebrow">Guided starting point</div><h2>Symptom Finder</h2></div></div>
- <p class="muted">Choose the closest symptom. The result suggests common systems to have checked; it cannot confirm a fault.</p>
- <div class="field"><label for="symptom">What are you noticing?</label><select id="symptom">
- <option value="">Choose a symptom…</option><option value="start">Vehicle will not start</option><option value="overheat">Engine temperature is high</option><option value="brake">Brake noise or weak braking</option><option value="vibrate">Steering wheel or vehicle vibrates</option><option value="battery">Battery warning or dim lights</option><option value="smoke">Smoke or burning smell</option><option value="shift">Gear changes feel rough</option><option value="leak">Fluid underneath the vehicle</option><option value="noise">Unusual noise while driving</option><option value="ac">Air conditioning is not cold</option>
- </select></div>
- <button class="btn" onclick="findSymptom()">Find possible causes</button>
- <div id="diagnosis" aria-live="polite"></div>
- <div class="notice">If you see smoke, smell fuel, hear a severe mechanical bang, lose braking or steering assistance, or see a red oil/temperature warning, do not continue driving. Move away from traffic and call for roadside or emergency assistance as appropriate.</div>
-</section>
-
-<section class="page" id="maintenance">
- <div class="section-head"><div><div class="eyebrow">Preventive care</div><h2>Maintenance checklist</h2></div></div>
- <p class="muted">Use this as a general reminder list. Your owner's manual and maintenance schedule always take priority.</p>
- <div class="bluebox"><h3>Quick checks you can do safely</h3><ul class="steps"><li>Check tire pressure when tires are cold; use the pressure on the driver's door-jamb label, not the maximum printed on the tire.</li><li>Look for visible tire damage, unusual wear and objects embedded in the tread. Do not remove an object from a tire that may be punctured.</li><li>Check engine oil and coolant only as directed in the owner's manual. Never open a hot cooling system.</li><li>Check that exterior lights, turn signals and windshield wipers work.</li><li>Watch for new leaks, smells, noises or changes in handling.</li></ul></div>
- <div class="grid">
-  <article class="card"><img src="https://images.unsplash.com/photo-1551830820-330a71b99659?auto=format&fit=crop&w=900&q=80" alt="Mechanic checking vehicle tires"><div class="card-body"><h3>Tires</h3><p>Check pressure monthly and before long trips. Rotate and replace according to the vehicle and tire maker's schedule.</p></div></article>
-  <article class="card"><img src="https://images.unsplash.com/photo-1635784063381-6a3b2f8e9c6d?auto=format&fit=crop&w=900&q=80" alt="Engine oil being checked"><div class="card-body"><h3>Fluids</h3><p>Use only the specified fluid type. Follow the manual for checking levels and service intervals.</p></div></article>
-  <article class="card"><img src="https://images.unsplash.com/photo-1613214150384-6f1e5f1c6b5a?auto=format&fit=crop&w=900&q=80" alt="Vehicle brake disc and wheel"><div class="card-body"><h3>Brakes</h3><p>Have squealing, grinding, vibration or a changed pedal feel inspected promptly.</p></div></article>
-  <article class="card"><img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80" alt="Car on a road"><div class="card-body"><h3>Seasonal readiness</h3><p>Prepare for winter and summer conditions; check battery health, wipers, lights and emergency supplies.</p></div></article>
- </div>
-</section>
-
-<section class="page" id="safety">
- <div class="section-head"><div><div class="eyebrow">Drive safely</div><h2>Safety & trusted resources</h2></div></div>
- <div class="notice"><strong>Stop and get help:</strong> loss of braking or steering, an overheating engine, oil-pressure warning, fuel smell, smoke, a damaged wheel/tire, or a flashing check-engine light with severe shaking can indicate an unsafe condition. Find a safe place to stop and contact roadside assistance or a qualified technician.</div>
- <h3>Before attempting a repair</h3>
- <ul class="steps"><li>Park on level ground away from traffic, engage the parking brake and let hot components cool.</li><li>Never work under a vehicle supported only by a jack. Use correctly rated jack stands and proper lifting points—or leave the work to a professional.</li><li>Do not touch high-voltage components on hybrid or electric vehicles. Use a qualified technician.</li><li>Do not bypass warning systems, airbags, seat-belt systems or emissions controls.</li><li>Check for open recalls using the vehicle identification number (VIN).</li></ul>
- <h3>Helpful Canadian links</h3>
- <div class="links">
-  <a class="linkcard" href="https://www.canada.ca/en/services/transport/road/vehicles/defects-recalls-vehicles.html" target="_blank" rel="noopener">Transport Canada recalls <span>Search vehicle defects and safety recalls.</span></a>
-  <a class="linkcard" href="https://tc.canada.ca/en/road-transportation/defects-recalls-vehicles" target="_blank" rel="noopener">Vehicle defects & recalls <span>Official Canadian vehicle safety information.</span></a>
-  <a class="linkcard" href="https://www.caa.ca/" target="_blank" rel="noopener">CAA Canada <span>Roadside assistance and driving resources.</span></a>
-  <a class="linkcard" href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener">NHTSA recalls <span>Additional recall lookup for applicable vehicles.</span></a>
-  <a class="linkcard" href="https://www.carcare.org/" target="_blank" rel="noopener">Car Care Council <span>General vehicle maintenance education.</span></a>
-  <a class="linkcard" href="https://www.aaa.com/autorepair/" target="_blank" rel="noopener">AAA Auto Repair <span>General repair and maintenance guidance.</span></a>
- </div>
- <p class="smallprint">Always verify repair procedures, fluid specifications, torque values and service intervals in the exact year/make/model owner's manual or factory service information.</p>
-</section>
-</main>
-<footer>1Code © 2026 · Vehicle Help Centre · Educational information only</footer>
-</div>
-<script>
-const problems=[
-{n:"Dead or weak battery",c:"Electrical",s:"Clicking sound, slow cranking or no electrical power.",u:"amber",level:"Check soon",cause:["Battery is discharged or worn out","Loose or corroded battery connections","Charging-system fault or parasitic electrical drain"],fix:["Check that battery terminals are secure and free of obvious corrosion (avoid contact with residue).","If safe and you know how, follow the owner's manual for a correct jump-start procedure; incorrect connections can cause injury or damage.","Have the battery and alternator/charging system tested if the issue returns."],pro:"Repeated jump-starts are not a repair. Ask a technician to test the battery and charging system."},
-{n:"Engine overheating",c:"Cooling",s:"Temperature gauge rises, warning appears, steam or coolant smell.",u:"red",level:"Stop safely",cause:["Low coolant from a leak","Cooling fan, thermostat, radiator or water-pump issue","Restricted coolant flow"],fix:["Pull over safely and switch off the engine. Do not continue driving while overheating.","Never remove the radiator or coolant reservoir cap while hot; pressurized coolant can cause severe burns.","After fully cooled, arrange inspection for leaks and cooling-system faults; tow if needed."],pro:"Treat overheating as urgent. Continuing to drive can cause major engine damage."},
-{n:"Brake squeal or grinding",c:"Brakes & tires",s:"High-pitched squeal, scraping or grinding when braking.",u:"red",level:"Inspect promptly",cause:["Worn brake pads or damaged brake components","Dust, debris or surface corrosion","Rotor or caliper problems"],fix:["Do not ignore grinding, pulling, a soft pedal or longer stopping distances.","Avoid unnecessary driving; arrange a professional brake inspection promptly.","If braking performance is reduced, do not drive—arrange a tow."],pro:"Brake repairs are safety-critical. Do not rely on a visual check alone."},
-{n:"Steering wheel vibration",c:"Brakes & tires",s:"Shaking at certain speeds or while braking.",u:"amber",level:"Check soon",cause:["Wheel/tire imbalance or tire damage","Loose wheel fasteners or worn suspension parts","Brake rotor issues if vibration occurs during braking"],fix:["Reduce speed and stop if vibration is severe or suddenly begins.","Check tires for visible bulges, cuts or low pressure without crawling under the vehicle.","Have wheels, tires, suspension and brakes inspected; wheel fasteners need correct torque."],pro:"A tire bulge or loose wheel can be dangerous. Do not continue if a wheel seems unstable."},
-{n:"Check-engine light",c:"Engine",s:"Amber engine-shaped warning light stays on or flashes.",u:"amber",level:"Read warning",cause:["Sensor or emissions-system issue","Ignition misfire, fuel or air-intake problem","Loose fuel cap on some vehicles"],fix:["If the light flashes, the engine runs roughly, or power drops, pull over safely and seek prompt help.","If steady and the vehicle feels normal, check the owner's manual and arrange a diagnostic scan soon.","Record other symptoms; a diagnostic trouble code is a clue, not a complete diagnosis."],pro:"Do not replace parts based only on a code. Confirm the cause with proper testing."},
-{n:"Rough idle or stalling",c:"Engine",s:"Engine shakes at a stop, idles unevenly or stalls.",u:"amber",level:"Diagnose soon",cause:["Ignition misfire or fuel-delivery issue","Air leak or dirty throttle/intake components","Sensor or charging-system fault"],fix:["Avoid busy traffic if the engine may stall unexpectedly.","Note whether it happens cold, warm, with air conditioning on, or during acceleration.","Have fault codes and ignition, fuel and intake systems checked."],pro:"If stalling affects steering or braking assistance, stop driving and arrange a tow."},
-{n:"Slow engine start",c:"Engine",s:"Engine cranks slowly before starting.",u:"amber",level:"Check soon",cause:["Weak battery, especially in cold weather","Corroded/loose connections","Starter motor or charging-system fault"],fix:["Turn off accessories before starting and note whether lights dim heavily.","Have battery condition and charging output tested.","If battery and connections test well, ask for starter-circuit diagnosis."],pro:"Do not repeatedly crank for long periods; follow the owner's manual."},
-{n:"Fluid leak under vehicle",c:"Engine",s:"Puddle or drops appear where the vehicle was parked.",u:"amber",level:"Identify promptly",cause:["Water from air-conditioning condensation may be normal","Engine oil, coolant, transmission, brake or power-steering fluid leak","Washer fluid leak"],fix:["Do not taste or touch unknown fluids. Keep children and pets away.","Note location and colour from a safe distance; colours vary by fluid and vehicle.","If fluid is near a wheel, brake pedal changes, coolant is leaking, or oil warning appears, do not drive; seek help."],pro:"A leak's appearance alone cannot identify the fluid. Have it confirmed professionally."},
-{n:"Rough gear changes",c:"Transmission",s:"Delayed engagement, slipping, jerking or unusual shifting.",u:"amber",level:"Diagnose soon",cause:["Low or degraded transmission fluid (where serviceable)","Transmission control, sensor or clutch issue","Engine performance issue affecting shift behaviour"],fix:["Check the owner's manual for transmission-fluid inspection requirements; many vehicles have no owner-serviceable dipstick.","Avoid towing heavy loads or hard acceleration until assessed.","Have diagnostic codes and fluid condition checked by a qualified shop."],pro:"Use only the exact specified fluid. Incorrect fluid or level can cause damage."},
-{n:"Air conditioning not cold",c:"Comfort",s:"Air from vents is warm or airflow is weak.",u:"green",level:"Book service",cause:["Cabin air filter restriction","Cooling fan or compressor-control issue","Refrigerant leak or system fault"],fix:["Check whether airflow is weak or strong-but-warm; note when the issue occurs.","If the owner's manual permits, inspect or replace the cabin filter with the specified type.","Have refrigerant leaks and pressure checked by a qualified A/C technician; do not vent refrigerant."],pro:"Refrigerant handling requires proper equipment and certification where applicable."},
-{n:"Tire pressure warning",c:"Brakes & tires",s:"Tire-pressure monitoring warning appears.",u:"amber",level:"Check promptly",cause:["One or more tires are underinflated","Temperature change caused pressure drop","Tire puncture or TPMS sensor fault"],fix:["Check all tires when cold using a reliable gauge and the door-jamb placard pressure.","Inspect for visible damage. If a tire is losing air quickly, do not drive on it.","Inflate to the specified pressure and follow the manual's TPMS reset procedure if required."],pro:"Never use the maximum pressure printed on the tire sidewall as the vehicle's target pressure."},
-{n:"Exhaust smoke",c:"Engine",s:"Blue, white or black smoke from the exhaust.",u:"red",level:"Assess promptly",cause:["Oil burning, coolant entering combustion or excess fuel","Condensation can create brief light vapour in cold weather","Engine or emissions-system fault"],fix:["If smoke is heavy, persistent, or accompanied by overheating, warning lights or power loss, stop safely.","Avoid inhaling exhaust fumes; never run an engine in an enclosed space.","Arrange professional diagnosis; note smoke colour, duration and engine temperature."],pro:"Smoke colour is not a reliable diagnosis on its own."},
-{n:"Clicking while turning",c:"Brakes & tires",s:"Repeated clicking or popping when turning.",u:"amber",level:"Inspect soon",cause:["Worn CV joint or axle","Loose or damaged suspension/steering component","Tire or wheel-area interference"],fix:["Avoid sharp turns and high speeds if the noise is pronounced.","Look for visible tire damage only from a safe position.","Have the axle, CV boots, steering and suspension inspected."],pro:"A failing steering or driveline component can affect vehicle control."},
-{n:"Wipers not clearing glass",c:"Comfort",s:"Streaking, skipping or poor visibility in rain or snow.",u:"green",level:"Fix before driving in poor weather",cause:["Worn or dirty wiper blades","Washer fluid empty or blocked jets","Damaged wiper arm or motor"],fix:["Clean the windshield and blade edge with suitable cleaner.","Top up the correct washer fluid; use winter-rated fluid in freezing conditions.","Replace damaged blades and have a failed motor or fuse diagnosed."],pro:"Do not drive when visibility is inadequate."},
-{n:"Excessive road noise",c:"Brakes & tires",s:"Humming, roaring or rumbling increases with speed.",u:"amber",level:"Inspect soon",cause:["Uneven tire wear or incorrect pressure","Wheel bearing or drivetrain issue","Loose trim or underbody panel"],fix:["Check tire pressure and visible tread wear.","Note whether sound changes with speed, road surface or turning.","Have tires, wheel bearings and driveline inspected."],pro:"A loud new rumble or noise with vibration deserves prompt inspection."},
-{n:"Dim headlights",c:"Electrical",s:"Headlights dim, flicker or change brightness.",u:"amber",level:"Check soon",cause:["Weak battery or alternator","Poor ground or wiring connection","Bulb or lighting-control fault"],fix:["Check whether other electrical systems are also affected.","Check bulbs only as described in the manual; some lamps require special handling.","Have the charging system and wiring tested."],pro:"Avoid night driving if lighting is unreliable."},
-{n:"Fuel smell",c:"Engine",s:"Noticeable gasoline or diesel smell inside or outside.",u:"red",level:"Stop and investigate",cause:["Fuel leak or damaged fuel line","Fuel cap or evaporative-emissions fault","Spilled fuel or engine-bay leak"],fix:["Stop in a safe open area, switch off the engine and avoid flames, smoking or electrical sparks.","Move passengers away if the smell is strong or a leak is visible.","Call roadside assistance or emergency services if there is an immediate fire risk."],pro:"Do not restart or drive a vehicle with a suspected fuel leak."},
-{n:"Suspension clunk",c:"Brakes & tires",s:"Knocking over bumps or when steering.",u:"amber",level:"Inspect soon",cause:["Worn bushings, ball joints or sway-bar links","Damaged strut or shock absorber","Loose component or exhaust mount"],fix:["Reduce speed over bumps and avoid heavy loads.","Note when the clunk occurs and whether handling has changed.","Have suspension and steering components inspected."],pro:"If steering feels loose or the vehicle wanders, stop driving and get help."},
-{n:"Heater not warming",c:"Cooling",s:"Cabin heater blows cool air or takes unusually long to warm.",u:"amber",level:"Check soon",cause:["Low coolant or cooling-system leak","Thermostat or heater-core issue","Air trapped in cooling system"],fix:["Watch the temperature gauge and warning lights; stop if overheating occurs.","Never open a hot coolant reservoir or radiator cap.","Have coolant level, leaks and heater controls checked."],pro:"Low coolant can indicate a leak and may lead to overheating."},
-{n:"Car pulls to one side",c:"Brakes & tires",s:"Vehicle drifts or pulls left or right on a level road.",u:"amber",level:"Inspect soon",cause:["Unequal tire pressure or tire damage","Wheel alignment or suspension issue","Brake caliper dragging"],fix:["Check tire pressures against the door-jamb placard.","If pulling is sudden, strong, or accompanied by heat/smell at a wheel, stop safely.","Have tires, brakes and alignment inspected."],pro:"Do not attempt a high-speed test to reproduce the problem."}
-];
-function go(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===page));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));window.scrollTo({top:0,behavior:'smooth'});if(page==='problems')renderProblems();}
-document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
-function filterCategory(cat){go('problems');document.getElementById('category').value=cat;renderProblems();}
-function renderProblems(){const q=document.getElementById('search').value.toLowerCase(),cat=document.getElementById('category').value;const list=problems.filter(p=>(cat==='All'||p.c===cat)&&[p.n,p.c,p.s].join(' ').toLowerCase().includes(q));const grid=document.getElementById('problemGrid');grid.innerHTML=list.length?list.map(p=>{const i=problems.indexOf(p);return `<article class="card"><div class="card-body"><span class="tag">${p.c}</span><span class="tag ${p.u}">${p.level}</span><h3>${p.n}</h3><p>${p.s}</p><button class="btn small" onclick="toggleDetail(${i})">View fixes +</button></div><div class="detail" id="detail-${i}"><strong>Possible causes</strong><ul>${p.cause.map(x=>`<li>${x}</li>`).join('')}</ul><h4>What to do</h4><ul>${p.fix.map(x=>`<li>${x}</li>`).join('')}</ul><p class="smallprint"><strong>Professional note:</strong> ${p.pro}</p></div></article>`}).join(''):'<div class="empty">No matching problems. Try another search or category.</div>';}
-function toggleDetail(i){document.getElementById('detail-'+i).classList.toggle('open');}
-document.getElementById('search').addEventListener('input',renderProblems);document.getElementById('category').addEventListener('change',renderProblems);renderProblems();
-const symptomMap={
-start:["Dead or weak battery","Slow engine start","Engine electrical connections or starter fault"],
-overheat:["Engine overheating","Heater not warming","Fluid leak under vehicle"],
-brake:["Brake squeal or grinding","Car pulls to one side","Steering wheel vibration"],
-vibrate:["Steering wheel vibration","Excessive road noise","Suspension clunk"],
-battery:["Dead or weak battery","Dim headlights","Slow engine start"],
-smoke:["Exhaust smoke","Fuel smell","Engine overheating"],
-shift:["Rough gear changes","Check-engine light","Rough idle or stalling"],
-leak:["Fluid leak under vehicle","Engine overheating","Heater not warming"],
-noise:["Clicking while turning","Excessive road noise","Suspension clunk","Brake squeal or grinding"],
-ac:["Air conditioning not cold","Dim headlights"]
-};
-function findSymptom(){const key=document.getElementById('symptom').value,box=document.getElementById('diagnosis');if(!key){box.innerHTML='<div class="result">Please choose a symptom first.</div>';return;}const names=symptomMap[key];box.innerHTML=`<div class="result"><span class="tag amber">Possible matches</span><h3>Areas to investigate</h3><p class="muted">These are common related issues—not a confirmed diagnosis.</p><ul>${names.map(n=>`<li>${n}</li>`).join('')}</ul><button class="btn small" onclick="go('problems');document.getElementById('search').value='';renderProblems()">Browse all problem guides</button><p class="smallprint">A qualified technician may need to inspect the vehicle and use diagnostic equipment to identify the cause.</p></div>`;}
-</script>
-</body>
-</html>
+<p><a href="https://1code.ca/"><img src="https://uploads.onecompiler.io/43a28xmes/1786826909847/01.1code.cir.44.png.512.512.png" alt="" width="250" height="250" /></a></p>
+<p style="text-align: center;"><a href="https://payhip.com/b/3YJZ9"><img src="https://uploads.onecompiler.io/43a28xmes/1798150167502/The%20History%20of%20Christmas%20Infographic.png" width="563" height="1000" /></a></p>
+<p style="text-align: center;">&nbsp;</p>
+<p>But have you ever wondered where Christmas began and how it became the holiday we know today?</p>
+<p>Let's explore the fascinating history of Christmas.</p>
+<p style="text-align: left;">&nbsp;</p>
+<p>1. The Origins of Christmas</p>
+<p dir="ltr">Christmas celebrates the birth of Jesus Christ, who Christians believe is the Son of God.</p>
+<p>The Bible describes Jesus being born in Bethlehem, with Mary and Joseph caring for him in a manger.</p>
+<p>Although the exact date of Jesus' birth is unknown, December 25 gradually became the traditional date for celebrating his birth.</p>
+<p>The earliest recorded celebration of Christmas in Rome dates to 336 AD.</p>
+<p style="text-align: left;">&nbsp;</p>
+<p>2. Ancient Winter Celebrations</p>
+<p dir="ltr">Long before Christmas became widely celebrated, ancient civilizations held winter festivals.</p>
+<p>One famous Roman celebration was Saturnalia, a festival honouring Saturn, the Roman god of agriculture.</p>
+<p>These celebrations included feasting, gift-giving and gatherings.</p>
+<p>Evergreen plants were also important symbols during winter because they remained green when other plants lost their leaves.</p>
+<p>Some winter customs eventually became part of Christmas traditions, although Christmas developed as a distinct Christian celebration.</p>
+<p style="text-align: left;">&nbsp;</p>
+<p>3. How Christmas Trees Became Popular</p>
+<p dir="ltr">The Christmas tree tradition developed in German-speaking regions of Europe.</p>
+<p>Evergreen trees and branches were used as decorations, symbolizing life during the cold winter months.</p>
+<p>By the 16th century, decorated Christmas trees were becoming popular in parts of Germany.</p>
+<p>The tradition spread throughout Europe and became especially popular in Britain during the 19th century, helped by Queen Victoria and Prince Albert.</p>
+<p>Today, millions of families decorate Christmas trees with lights, ornaments, tinsel and beautiful decorations.</p>
+<p style="text-align: left;">&nbsp;</p>
+<p>4. The Story of Santa Claus</p>
+<p dir="ltr">The modern Santa Claus tradition has roots in Saint Nicholas, a Christian bishop who lived during the 4th century.</p>
+<p>Saint Nicholas became famous through stories of generosity and secretly giving gifts to people in need.</p>
+<p>Over hundreds of years, stories about Saint Nicholas evolved into different holiday traditions.</p>
+<p>The name Santa Claus developed from the Dutch name Sinterklaas.</p>
+<p>Today, Santa Claus is commonly pictured wearing a red suit, delivering presents in a sleigh pulled by reindeer and visiting children on Christmas Eve.</p>
+<p style="text-align: left;">&nbsp;</p>
+<p>5. Christmas Traditions Around the World</p>
+<p dir="ltr">Christmas is celebrated differently across the world.</p>
+<p dir="ltr">Some popular traditions include:</p>
+<p dir="ltr">Gift Giving: Exchanging presents with family and friends.</p>
+<p dir="ltr">Christmas Dinner: Enjoying special meals together.</p>
+<p dir="ltr">Christmas Carols: Singing traditional holiday songs.</p>
+<p dir="ltr">Decorations: Decorating homes with lights, wreaths and Christmas trees.</p>
+<p dir="ltr">Christmas Stockings: Hanging stockings for small gifts and treats.</p>
+<p dir="ltr">Nativity Scenes: Displaying the traditional story of Jesus' birth.</p>
+<p dir="ltr">Christmas Markets: Shopping for decorations, food and handmade gifts.</p>
+<p dir="ltr">Different countries have their own unique foods, customs and celebrations.</p>
+<p style="text-align: left;">&nbsp;</p>
+<p>6. How Christmas Became a Worldwide Celebration</p>
+<p dir="ltr">Over the centuries, Christmas spread across Europe and eventually around the world.</p>
+<p>Immigration, cultural traditions, literature, music, television and popular entertainment helped shape the modern holiday.</p>
+<p>Today, Christmas is celebrated in many countries, both as a religious holiday and as a cultural celebration.</p>
+<p>For many people, it is an opportunity to spend time with loved ones, help others and enjoy the holiday season.</p>
+<p style="text-align: left;">&nbsp;</p>
+<p>7. The Meaning of Christmas Today</p>
+<p dir="ltr">Although Christmas traditions have changed over hundreds of years, many of the holiday's central themes remain the same.</p>
+<p dir="ltr">Christmas represents:</p>
+<p dir="ltr">Love and kindness.</p>
+<p dir="ltr">Family and togetherness.</p>
+<p dir="ltr">Generosity and giving.</p>
+<p dir="ltr">Faith and hope.</p>
+<p dir="ltr">Peace and goodwill.</p>
+<p dir="ltr">It reminds people that the holiday season can be about more than decorations and presents. It can also be about making memories, helping others and appreciating the people around us.</p>
+<p style="text-align: left;">&nbsp;</p>
+<p>Final Thoughts</p>
+<p dir="ltr">From its religious beginnings and ancient winter traditions to Christmas trees, Santa Claus and modern celebrations, Christmas has developed into a holiday recognized around the world.</p>
+<p dir="ltr">Whether you celebrate through religious traditions, family gatherings, gift-giving or simply enjoying the festive atmosphere, Christmas continues to bring people together.</p>
+<p style="text-align: left;">&nbsp;</p>
+<p dir="ltr">Christmas is more than presents &mdash; it's a timeless celebration of love, hope, kindness and joy.</p>
+<p style="text-align: center;">&nbsp;</p>
+<p style="text-align: left;">&nbsp;</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p style="text-align: center;"><img src="https://uploads.onecompiler.io/43a28xmes/1786827423706/1Code...2026.png" alt="" width="400" heightnbsp;</p>="100" /></p>
+<p style="text-align: center;">&
