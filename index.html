@@ -1,1 +1,975 @@
-<div class="payhip-embed-page" data-key="ofH85">...</div><script type="text/javascript" src="https://payhip.com/embed-page.js?v=24u68985"></script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SnapLedger — Smart Receipt & Expense Categorizer</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- JSZip for bundling the app into a downloadable .zip -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              emerald: '#10b981',
+              indigo: '#4f46e5',
+              slate: '#0f172a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar for the inner 9:16 viewport */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Sleek 9:16 frame scaling */
+    @media (min-width: 640px) {
+      .phone-frame {
+        width: 390px;
+        height: 693px; /* Strict 9:16 aspect ratio */
+        max-height: 92vh;
+        aspect-ratio: 9 / 16;
+      }
+    }
+    @media (max-width: 639px) {
+      .phone-frame {
+        width: 100vw;
+        height: 100dvh;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-900 min-h-screen flex items-center justify-center sm:p-4 font-sans antialiased text-slate-800 overflow-hidden">
+
+  <!-- Strict 9:16 Mobile Device Frame -->
+  <div class="phone-frame relative bg-slate-50 sm:rounded-[32px] sm:shadow-[0_25px_70px_-15px_rgba(0,0,0,0.65)] sm:border-[8px] sm:border-slate-800 flex flex-col overflow-hidden">
+
+    <!-- Top App Header -->
+    <header class="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shrink-0 z-20">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-indigo-600 flex items-center justify-center text-white shadow-sm">
+          <i class="fa-solid fa-receipt text-sm"></i>
+        </div>
+        <div>
+          <h1 class="text-sm font-bold text-slate-900 leading-tight">SnapLedger</h1>
+          <p class="text-[10px] font-medium text-slate-500 leading-tight">AI Receipt Categorizer</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> AI Ready
+        </span>
+      </div>
+    </header>
+
+    <!-- Scrollable Main Content Area -->
+    <main id="app-content" class="flex-1 overflow-y-auto no-scrollbar p-3.5 space-y-3.5 relative">
+      <!-- Views are dynamically rendered here by JS -->
+    </main>
+
+    <!-- Toast / Message Box (Never use alert/confirm) -->
+    <div id="toast" class="pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 -translate-y-2 w-[90%]">
+      <div id="toast-inner" class="bg-slate-900 text-white text-xs font-medium px-3.5 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-text" class="truncate">Saved successfully</span>
+      </div>
+    </div>
+
+    <!-- Custom Delete Confirmation Modal -->
+    <div id="confirm-modal" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] z-50 flex items-center justify-center p-5">
+      <div class="bg-white rounded-2xl p-4 w-full max-w-[300px] shadow-xl border border-slate-100">
+        <h3 class="text-sm font-bold text-slate-900">Delete Receipt?</h3>
+        <p class="text-xs text-slate-500 mt-1">This action cannot be undone and will remove the expense from your tax summary.</p>
+        <div class="flex gap-2 mt-4">
+          <button onclick="closeConfirmModal()" class="flex-1 py-2 px-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition">Cancel</button>
+          <button id="confirm-delete-btn" class="flex-1 py-2 px-3 rounded-xl bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bg-white border-t border-slate-200 px-2 pt-1.5 pb-1 grid grid-cols-4 gap-1 shrink-0 z-20">
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-indigo-600 bg-indigo-50/70 transition">
+        <i class="fa-solid fa-chart-pie text-sm"></i>
+        <span class="text-[10px] font-semibold mt-0.5">Dashboard</span>
+      </button>
+      <button onclick="switchTab('scan')" data-tab="scan" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 hover:bg-slate-50 transition">
+        <i class="fa-solid fa-camera text-sm"></i>
+        <span class="text-[10px] font-semibold mt-0.5">Scan</span>
+      </button>
+      <button onclick="switchTab('receipts')" data-tab="receipts" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 hover:bg-slate-50 transition">
+        <i class="fa-solid fa-list-check text-sm"></i>
+        <span class="text-[10px] font-semibold mt-0.5">Receipts</span>
+      </button>
+      <button onclick="switchTab('export')" data-tab="export" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 hover:bg-slate-50 transition">
+        <i class="fa-solid fa-file-export text-sm"></i>
+        <span class="text-[10px] font-semibold mt-0.5">Export</span>
+      </button>
+    </nav>
+
+    <!-- Prominent Mandatory Footer -->
+    <footer class="bg-slate-900 text-slate-300 text-center py-1.5 px-3 shrink-0 z-20">
+      <p class="text-[10px] font-semibold tracking-wide">1Code © 2026</p>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. STATE & CONSTANTS
+    // =========================================================
+    const STORAGE_KEY = 'snapledger_receipts_v1';
+    const CATEGORIES = [
+      'Meals & Entertainment',
+      'Software & SaaS',
+      'Travel',
+      'Office Supplies',
+      'Client Gift',
+      'Utilities & Internet',
+      'Other'
+    ];
+    const TAGS = ['Business', 'Client-Billable', 'Personal'];
+
+    // Pre-populated realistic sample data
+    const DEFAULT_RECEIPTS = [
+      {
+        id: 'rcpt-101',
+        vendor: 'Figma Inc.',
+        date: '2026-12-28',
+        total: 18.00,
+        tax: 2.07,
+        category: 'Software & SaaS',
+        tag: 'Business',
+        client: '',
+        notes: 'Monthly Pro plan subscription'
+      },
+      {
+        id: 'rcpt-102',
+        vendor: 'Blue Bottle Coffee',
+        date: '2026-12-29',
+        total: 24.85,
+        tax: 2.86,
+        category: 'Meals & Entertainment',
+        tag: 'Client-Billable',
+        client: 'Acme Corp',
+        notes: 'Project kickoff coffee meeting'
+      },
+      {
+        id: 'rcpt-103',
+        vendor: 'Uber Trip',
+        date: '2026-12-30',
+        total: 42.50,
+        tax: 4.89,
+        category: 'Travel',
+        tag: 'Client-Billable',
+        client: 'Northstar Studio',
+        notes: 'Ride to downtown client office'
+      },
+      {
+        id: 'rcpt-104',
+        vendor: 'Staples Canada',
+        date: '2026-12-31',
+        total: 67.20,
+        tax: 7.73,
+        category: 'Office Supplies',
+        tag: 'Business',
+        client: '',
+        notes: 'Paper, pens, USB-C hub'
+      },
+      {
+        id: 'rcpt-105',
+        vendor: 'Metro Grocery',
+        date: '2027-01-01',
+        total: 54.12,
+        tax: 0.00,
+        category: 'Other',
+        tag: 'Personal',
+        client: '',
+        notes: 'Weekend groceries'
+      }
+    ];
+
+    // Sample receipts for instant OCR testing without uploading a file
+    const SAMPLE_SCANS = [
+      {
+        label: 'Starbucks Client Coffee',
+        vendor: 'Starbucks #4821',
+        date: '2027-01-02',
+        total: 16.95,
+        tax: 1.95,
+        category: 'Meals & Entertainment',
+        tag: 'Client-Billable',
+        client: 'Vertex Design',
+        notes: '2x Latte & Croissant'
+      },
+      {
+        label: 'Adobe Creative Cloud',
+        vendor: 'Adobe Systems',
+        date: '2027-01-02',
+        total: 79.09,
+        tax: 9.10,
+        category: 'Software & SaaS',
+        tag: 'Business',
+        client: '',
+        notes: 'Annual plan monthly billing'
+      },
+      {
+        label: 'Air Canada Express',
+        vendor: 'Air Canada',
+        date: '2027-01-02',
+        total: 248.60,
+        tax: 28.60,
+        category: 'Travel',
+        tag: 'Client-Billable',
+        client: 'Acme Corp',
+        notes: 'On-site workshop flight'
+      }
+    ];
+
+    let state = {
+      activeTab: 'dashboard',
+      receipts: loadReceipts(),
+      filterTag: 'All',
+      draftReceipt: null, // Holds OCR result awaiting verification
+      isScanning: false,
+      previewImageUrl: null,
+      pendingDeleteId: null
+    };
+
+    // =========================================================
+    // 2. LOCAL STORAGE HELPERS
+    // =========================================================
+    function loadReceipts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.warn('Could not read localStorage', e);
+      }
+      return [...DEFAULT_RECEIPTS];
+    }
+
+    function saveReceipts() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.receipts));
+      } catch (e) {
+        console.warn('Could not save localStorage', e);
+      }
+    }
+
+    // =========================================================
+    // 3. UI UTILITIES (TOAST & MODAL)
+    // =========================================================
+    let toastTimer;
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-text');
+      text.textContent = message;
+
+      if (type === 'error') {
+        icon.className = 'fa-solid fa-circle-exclamation text-rose-400';
+      } else if (type === 'info') {
+        icon.className = 'fa-solid fa-circle-info text-indigo-400';
+      } else {
+        icon.className = 'fa-solid fa-circle-check text-emerald-400';
+      }
+
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    function promptDelete(id) {
+      state.pendingDeleteId = id;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+      document.getElementById('confirm-delete-btn').onclick = () => {
+        state.receipts = state.receipts.filter(r => r.id !== state.pendingDeleteId);
+        saveReceipts();
+        closeConfirmModal();
+        showToast('Receipt deleted', 'info');
+        render();
+      };
+    }
+
+    function closeConfirmModal() {
+      state.pendingDeleteId = null;
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function formatCurrency(num) {
+      const val = Number(num) || 0;
+      return '$' + val.toFixed(2);
+    }
+
+    function getTagStyles(tag) {
+      if (tag === 'Business') return { bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200', dot: 'bg-emerald-500', bar: 'bg-emerald-500' };
+      if (tag === 'Client-Billable') return { bg: 'bg-indigo-50', text: 'text-indigo-700', border: 'border-indigo-200', dot: 'bg-indigo-500', bar: 'bg-indigo-500' };
+      return { bg: 'bg-slate-100', text: 'text-slate-600', border: 'border-slate-200', dot: 'bg-slate-400', bar: 'bg-slate-400' };
+    }
+
+    // =========================================================
+    // 4. NAVIGATION
+    // =========================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.className = isActive
+          ? 'nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-indigo-600 bg-indigo-50/70 transition'
+          : 'nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 hover:bg-slate-50 transition';
+      });
+      render();
+      document.getElementById('app-content').scrollTop = 0;
+    }
+
+    // =========================================================
+    // 5. GEMINI AI OCR RECEIPT SCANNER
+    // =========================================================
+    async function callGeminiOCR(base64Data, mimeType) {
+      const apiKey = ""; // Canvas provides runtime key automatically
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              {
+                text: 'Analyze this receipt image. Extract the vendor name, date (YYYY-MM-DD), total amount as a number, tax/HST amount as a number (0 if not shown), best matching category, suggested tag (Business, Client-Billable, or Personal), optional client name, and brief notes.'
+              },
+              {
+                inlineData: {
+                  mimeType: mimeType || 'image/jpeg',
+                  data: base64Data
+                }
+              }
+            ]
+          }
+        ],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              vendor: { type: 'STRING' },
+              date: { type: 'STRING' },
+              total: { type: 'NUMBER' },
+              tax: { type: 'NUMBER' },
+              category: { type: 'STRING', enum: CATEGORIES },
+              tag: { type: 'STRING', enum: TAGS },
+              client: { type: 'STRING' },
+              notes: { type: 'STRING' }
+            },
+            required: ['vendor', 'date', 'total', 'tax', 'category', 'tag']
+          }
+        }
+      };
+
+      // Exponential backoff retry
+      const delays = [1000, 2000, 4000];
+      for (let i = 0; i <= delays.length; i++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('Empty OCR response');
+          return JSON.parse(text);
+        } catch (err) {
+          if (i === delays.length) throw err;
+          await new Promise(r => setTimeout(r, delays[i]));
+        }
+      }
+    }
+
+    function handleImageUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const dataUrl = e.target.result;
+        state.previewImageUrl = dataUrl;
+        state.isScanning = true;
+        state.draftReceipt = null;
+        render();
+
+        const base64Data = dataUrl.split(',')[1];
+        try {
+          const extracted = await callGeminiOCR(base64Data, file.type);
+          state.draftReceipt = {
+            id: 'rcpt-' + Date.now(),
+            vendor: extracted.vendor || 'Unknown Vendor',
+            date: extracted.date || new Date().toISOString().split('T')[0],
+            total: Number(extracted.total) || 0,
+            tax: Number(extracted.tax) || 0,
+            category: CATEGORIES.includes(extracted.category) ? extracted.category : 'Other',
+            tag: TAGS.includes(extracted.tag) ? extracted.tag : 'Business',
+            client: extracted.client || '',
+            notes: extracted.notes || ''
+          };
+          showToast('AI extracted receipt details!');
+        } catch (err) {
+          // Provide editable fallback draft so user is never stuck
+          state.draftReceipt = {
+            id: 'rcpt-' + Date.now(),
+            vendor: 'Scanned Receipt',
+            date: new Date().toISOString().split('T')[0],
+            total: 0,
+            tax: 0,
+            category: 'Office Supplies',
+            tag: 'Business',
+            client: '',
+            notes: 'Edit details manually (OCR offline)'
+          };
+          showToast('OCR unavailable — please verify details', 'info');
+        } finally {
+          state.isScanning = false;
+          render();
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function loadSampleScan(idx) {
+      const sample = SAMPLE_SCANS[idx];
+      state.previewImageUrl = null;
+      state.isScanning = true;
+      state.draftReceipt = null;
+      render();
+
+      setTimeout(() => {
+        state.isScanning = false;
+        state.draftReceipt = {
+          id: 'rcpt-' + Date.now(),
+          ...sample
+        };
+        showToast('Sample receipt extracted!');
+        render();
+      }, 650);
+    }
+
+    function saveDraftReceipt() {
+      if (!state.draftReceipt) return;
+      const vendor = document.getElementById('draft-vendor').value.trim() || 'Unnamed Vendor';
+      const date = document.getElementById('draft-date').value || new Date().toISOString().split('T')[0];
+      const total = parseFloat(document.getElementById('draft-total').value) || 0;
+      const tax = parseFloat(document.getElementById('draft-tax').value) || 0;
+      const category = document.getElementById('draft-category').value;
+      const tag = state.draftReceipt.tag;
+      const client = document.getElementById('draft-client')?.value.trim() || '';
+      const notes = document.getElementById('draft-notes').value.trim();
+
+      state.receipts.unshift({
+        id: state.draftReceipt.id,
+        vendor, date, total, tax, category, tag, client, notes
+      });
+      saveReceipts();
+      state.draftReceipt = null;
+      state.previewImageUrl = null;
+      showToast('Receipt saved to ledger!');
+      switchTab('receipts');
+    }
+
+    function setDraftTag(tag) {
+      if (!state.draftReceipt) return;
+      state.draftReceipt.tag = tag;
+      render();
+    }
+
+    function clearDraft() {
+      state.draftReceipt = null;
+      state.previewImageUrl = null;
+      render();
+    }
+
+    // =========================================================
+    // 6. ONE-TAP RECEIPT OVERRIDES
+    // =========================================================
+    function updateReceiptTag(id, newTag) {
+      const r = state.receipts.find(x => x.id === id);
+      if (!r) return;
+      r.tag = newTag;
+      saveReceipts();
+      showToast(`Tagged as ${newTag}`);
+      render();
+    }
+
+    function updateReceiptCategory(id, newCategory) {
+      const r = state.receipts.find(x => x.id === id);
+      if (!r) return;
+      r.category = newCategory;
+      saveReceipts();
+      showToast('Category updated');
+    }
+
+    function updateReceiptClient(id, newClient) {
+      const r = state.receipts.find(x => x.id === id);
+      if (!r) return;
+      r.client = newClient;
+      saveReceipts();
+    }
+
+    function setFilterTag(tag) {
+      state.filterTag = tag;
+      render();
+    }
+
+    // =========================================================
+    // 7. EXPORTS: CSV & DOWNLOAD APP (.ZIP)
+    // =========================================================
+    function buildCSVString() {
+      const headers = ['Date', 'Vendor', 'Category', 'Tax Type', 'Client', 'Tax/HST', 'Total', 'Notes'];
+      const rows = state.receipts.map(r => [
+        r.date,
+        `"${(r.vendor || '').replace(/"/g, '""')}"`,
+        `"${r.category}"`,
+        `"${r.tag}"`,
+        `"${(r.client || '').replace(/"/g, '""')}"`,
+        (Number(r.tax) || 0).toFixed(2),
+        (Number(r.total) || 0).toFixed(2),
+        `"${(r.notes || '').replace(/"/g, '""')}"`
+      ].join(','));
+      return [headers.join(','), ...rows].join('\n');
+    }
+
+    function exportCSV() {
+      const csv = buildCSVString();
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `SnapLedger_Tax_Export_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV tax export downloaded!');
+    }
+
+    async function downloadAppZip() {
+      try {
+        if (typeof JSZip === 'undefined') {
+          showToast('JSZip library not loaded yet', 'error');
+          return;
+        }
+        const zip = new JSZip();
+        // Bundle the current running HTML app
+        const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        zip.file('index.html', fullHtml);
+
+        // Bundle a helpful README
+        const readme = [
+          'SnapLedger — Smart Receipt & Expense Categorizer',
+          '================================================',
+          'Built with 1Code © 2026',
+          '',
+          'Features:',
+          '- 9:16 mobile web app layout',
+          '- AI OCR receipt extraction (Gemini API)',
+          '- One-tap Business / Client-Billable / Personal overrides',
+          '- CSV tax export & localStorage persistence',
+          '',
+          'How to run:',
+          'Open index.html in any modern web browser.'
+        ].join('\n');
+        zip.file('README.txt', readme);
+
+        // Bundle the current expenses as sample CSV
+        zip.file('expenses_export.csv', buildCSVString());
+
+        const content = await zip.generateAsync({ type: 'blob' });
+        const url = URL.createObjectURL(content);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'SnapLedger_App.zip';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('SnapLedger_App.zip downloaded!');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to create ZIP bundle', 'error');
+      }
+    }
+
+    // =========================================================
+    // 8. RENDER VIEWS
+    // =========================================================
+    function renderDashboard() {
+      const total = state.receipts.reduce((s, r) => s + (Number(r.total) || 0), 0);
+      const businessTotal = state.receipts.filter(r => r.tag === 'Business').reduce((s, r) => s + (Number(r.total) || 0), 0);
+      const clientTotal = state.receipts.filter(r => r.tag === 'Client-Billable').reduce((s, r) => s + (Number(r.total) || 0), 0);
+      const personalTotal = state.receipts.filter(r => r.tag === 'Personal').reduce((s, r) => s + (Number(r.total) || 0), 0);
+      const deductibleTotal = businessTotal + clientTotal;
+      const taxTotal = state.receipts.reduce((s, r) => s + (Number(r.tax) || 0), 0);
+
+      const safeTotal = total || 1;
+      const bPct = Math.round((businessTotal / safeTotal) * 100);
+      const cPct = Math.round((clientTotal / safeTotal) * 100);
+      const pPct = Math.round((personalTotal / safeTotal) * 100);
+
+      // Category breakdown
+      const catMap = {};
+      state.receipts.forEach(r => {
+        catMap[r.category] = (catMap[r.category] || 0) + (Number(r.total) || 0);
+      });
+      const topCats = Object.entries(catMap).sort((a, b) => b[1] - a[1]).slice(0, 4);
+
+      return `
+        <!-- Hero Total Card -->
+        <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 rounded-2xl p-4 text-white shadow-md">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-medium text-slate-300">Total Expenses</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-emerald-300">${state.receipts.length} receipts</span>
+          </div>
+          <div class="text-2xl font-extrabold tracking-tight mt-1">${formatCurrency(total)}</div>
+          <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px]">
+            <div>
+              <span class="text-slate-400">Tax-Deductible</span>
+              <p class="font-bold text-emerald-400">${formatCurrency(deductibleTotal)}</p>
+            </div>
+            <div class="text-right">
+              <span class="text-slate-400">HST / Tax Paid</span>
+              <p class="font-bold text-indigo-300">${formatCurrency(taxTotal)}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Pill Summary Grid -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-white rounded-xl p-2.5 border border-emerald-100 shadow-sm">
+            <div class="flex items-center gap-1 text-[10px] font-semibold text-emerald-700">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Business
+            </div>
+            <div class="text-sm font-bold text-slate-900 mt-1">${formatCurrency(businessTotal)}</div>
+          </div>
+          <div class="bg-white rounded-xl p-2.5 border border-indigo-100 shadow-sm">
+            <div class="flex items-center gap-1 text-[10px] font-semibold text-indigo-700">
+              <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> Client
+            </div>
+            <div class="text-sm font-bold text-slate-900 mt-1">${formatCurrency(clientTotal)}</div>
+          </div>
+          <div class="bg-white rounded-xl p-2.5 border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-1 text-[10px] font-semibold text-slate-500">
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Personal
+            </div>
+            <div class="text-sm font-bold text-slate-900 mt-1">${formatCurrency(personalTotal)}</div>
+          </div>
+        </div>
+
+        <!-- Visual Breakdown Bar -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+          <h2 class="text-xs font-bold text-slate-800 mb-2">Expense Split</h2>
+          <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden flex">
+            <div style="width:${bPct}%" class="bg-emerald-500 h-full transition-all duration-500"></div>
+            <div style="width:${cPct}%" class="bg-indigo-500 h-full transition-all duration-500"></div>
+            <div style="width:${pPct}%" class="bg-slate-400 h-full transition-all duration-500"></div>
+          </div>
+          <div class="flex justify-between text-[10px] font-medium text-slate-500 mt-2">
+            <span>Business ${bPct}%</span>
+            <span>Client ${cPct}%</span>
+            <span>Personal ${pPct}%</span>
+          </div>
+        </div>
+
+        <!-- Top Categories -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-xs font-bold text-slate-800">Top Categories</h2>
+            <button onclick="switchTab('receipts')" class="text-[10px] font-semibold text-indigo-600 hover:underline">View all</button>
+          </div>
+          <div class="space-y-2.5">
+            ${topCats.map(([cat, amt]) => {
+              const pct = Math.round((amt / safeTotal) * 100);
+              return `
+                <div>
+                  <div class="flex justify-between text-[11px] mb-1">
+                    <span class="font-medium text-slate-700 truncate pr-2">${cat}</span>
+                    <span class="font-bold text-slate-900 shrink-0">${formatCurrency(amt)}</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                    <div style="width:${pct}%" class="bg-indigo-500 h-full rounded-full"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Quick Scan CTA -->
+        <button onclick="switchTab('scan')" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-camera"></i> Scan New Receipt with AI
+        </button>
+      `;
+    }
+
+    function renderScan() {
+      if (state.isScanning) {
+        return `
+          <div class="bg-white rounded-2xl p-8 border border-slate-200 text-center space-y-3 mt-4">
+            <div class="w-12 h-12 mx-auto rounded-full border-4 border-indigo-100 border-t-indigo-600 animate-spin"></div>
+            <h2 class="text-sm font-bold text-slate-900">AI Reading Receipt...</h2>
+            <p class="text-[11px] text-slate-500">Extracting vendor, date, totals, tax & suggested category.</p>
+          </div>
+        `;
+      }
+
+      if (state.draftReceipt) {
+        const d = state.draftReceipt;
+        return `
+          <div class="bg-white rounded-2xl p-3.5 border border-indigo-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <h2 class="text-xs font-bold text-slate-900">Verify Extracted Details</h2>
+              </div>
+              <button onclick="clearDraft()" class="text-[10px] font-semibold text-slate-400 hover:text-rose-500">Cancel</button>
+            </div>
+
+            ${state.previewImageUrl ? `<img src="${state.previewImageUrl}" alt="Receipt preview" class="w-full h-28 object-cover rounded-xl border border-slate-200" />` : ''}
+
+            <div class="space-y-2.5 text-xs">
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Vendor Name</label>
+                <input id="draft-vendor" type="text" value="${d.vendor}" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs font-medium" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Date</label>
+                  <input id="draft-date" type="date" value="${d.date}" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Category</label>
+                  <select id="draft-category" class="w-full px-2 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs bg-white">
+                    ${CATEGORIES.map(c => `<option value="${c}" ${c === d.category ? 'selected' : ''}>${c}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Total ($)</label>
+                  <input id="draft-total" type="number" step="0.01" value="${d.total}" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Tax / HST ($)</label>
+                  <input id="draft-tax" type="number" step="0.01" value="${d.tax}" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 mb-1">Tax Tag (One-Tap)</label>
+                <div class="grid grid-cols-3 gap-1.5">
+                  ${TAGS.map(t => {
+                    const active = d.tag === t;
+                    const st = getTagStyles(t);
+                    return `<button onclick="setDraftTag('${t}')" class="py-1.5 px-1 rounded-xl text-[10px] font-bold border transition ${active ? `${st.bg} ${st.text} ${st.border} ring-1 ring-offset-1 ring-indigo-300` : 'bg-white text-slate-500 border-slate-200'}">${t === 'Client-Billable' ? 'Client' : t}</button>`;
+                  }).join('')}
+                </div>
+              </div>
+
+              ${d.tag === 'Client-Billable' ? `
+                <div>
+                  <label class="block text-[10px] font-semibold text-indigo-600 mb-0.5">Client Name</label>
+                  <input id="draft-client" type="text" placeholder="e.g. Acme Corp" value="${d.client || ''}" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50/40 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs" />
+                </div>
+              ` : ''}
+
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Notes</label>
+                <input id="draft-notes" type="text" value="${d.notes || ''}" placeholder="Optional note..." class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs" />
+              </div>
+            </div>
+
+            <button onclick="saveDraftReceipt()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+              <i class="fa-solid fa-check mr-1"></i> Save to Ledger
+            </button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="bg-white rounded-2xl p-4 border border-dashed border-indigo-300 text-center space-y-3">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+            <i class="fa-solid fa-camera-retro"></i>
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Scan a Receipt</h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">Take a photo or upload an image. Gemini AI extracts vendor, date, totals & HST automatically.</p>
+          </div>
+          <label class="block w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer shadow-sm transition">
+            <i class="fa-solid fa-upload mr-1.5"></i> Take / Upload Photo
+            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event)" />
+          </label>
+        </div>
+
+        <!-- Instant Sample Receipts -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm space-y-2">
+          <h3 class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Instant Test Samples</h3>
+          <p class="text-[10px] text-slate-500">Tap any sample to simulate AI OCR extraction:</p>
+          <div class="space-y-1.5 pt-1">
+            ${SAMPLE_SCANS.map((s, idx) => `
+              <button onclick="loadSampleScan(${idx})" class="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 transition text-left">
+                <div>
+                  <div class="text-xs font-bold text-slate-800">${s.label}</div>
+                  <div class="text-[10px] text-slate-500">${s.category} • ${s.tag}</div>
+                </div>
+                <span class="text-xs font-bold text-indigo-600">${formatCurrency(s.total)}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReceipts() {
+      const filtered = state.filterTag === 'All'
+        ? state.receipts
+        : state.receipts.filter(r => r.tag === state.filterTag);
+
+      return `
+        <!-- Filter Pills -->
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          ${['All', ...TAGS].map(tag => {
+            const active = state.filterTag === tag;
+            return `<button onclick="setFilterTag('${tag}')" class="px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap border transition ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'}">${tag === 'Client-Billable' ? 'Client' : tag}</button>`;
+          }).join('')}
+        </div>
+
+        <!-- Receipt Cards -->
+        <div class="space-y-2.5">
+          ${filtered.length === 0 ? `
+            <div class="bg-white rounded-2xl p-6 text-center border border-slate-200">
+              <p class="text-xs text-slate-500">No receipts in this filter.</p>
+            </div>
+          ` : filtered.map(r => {
+            const st = getTagStyles(r.tag);
+            return `
+              <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <h3 class="text-xs font-bold text-slate-900 truncate">${r.vendor}</h3>
+                    <p class="text-[10px] text-slate-500">${r.date} • Tax: ${formatCurrency(r.tax)}</p>
+                  </div>
+                  <div class="text-right shrink-0 flex items-center gap-2">
+                    <span class="text-sm font-extrabold text-slate-900">${formatCurrency(r.total)}</span>
+                    <button onclick="promptDelete('${r.id}')" class="text-slate-300 hover:text-rose-500 transition p-1" title="Delete">
+                      <i class="fa-solid fa-trash-can text-[11px]"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- One-Tap Tag Overrides -->
+                <div class="grid grid-cols-3 gap-1">
+                  ${TAGS.map(t => {
+                    const active = r.tag === t;
+                    const tst = getTagStyles(t);
+                    return `<button onclick="updateReceiptTag('${r.id}', '${t}')" class="py-1 rounded-lg text-[10px] font-bold border transition ${active ? `${tst.bg} ${tst.text} ${tst.border}` : 'bg-slate-50 text-slate-400 border-slate-100 hover:text-slate-600'}">${t === 'Client-Billable' ? 'Client' : t}</button>`;
+                  }).join('')}
+                </div>
+
+                <!-- Quick Category Dropdown + Client Name -->
+                <div class="flex items-center gap-1.5 pt-0.5">
+                  <select onchange="updateReceiptCategory('${r.id}', this.value)" class="flex-1 text-[10px] font-medium bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                    ${CATEGORIES.map(c => `<option value="${c}" ${c === r.category ? 'selected' : ''}>${c}</option>`).join('')}
+                  </select>
+                  ${r.tag === 'Client-Billable' ? `
+                    <input type="text" value="${r.client || ''}" onchange="updateReceiptClient('${r.id}', this.value)" placeholder="Client name" class="w-28 text-[10px] bg-indigo-50/50 border border-indigo-200 rounded-lg px-2 py-1 text-indigo-800 placeholder-indigo-300 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+                  ` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderExport() {
+      const count = state.receipts.length;
+      const total = state.receipts.reduce((s, r) => s + (Number(r.total) || 0), 0);
+      const deductible = state.receipts.filter(r => r.tag !== 'Personal').reduce((s, r) => s + (Number(r.total) || 0), 0);
+
+      return `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i class="fa-solid fa-file-csv text-base"></i>
+            </div>
+            <div>
+              <h2 class="text-xs font-bold text-slate-900">Tax Prep CSV Export</h2>
+              <p class="text-[10px] text-slate-500">${count} receipts • ${formatCurrency(deductible)} tax-deductible</p>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-600 leading-relaxed">
+            Exports Date, Vendor, Category, Tax Type, Client Name, HST/Tax, and Total formatted cleanly for Excel, Google Sheets, or your accountant.
+          </p>
+          <button onclick="exportCSV()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-download"></i> Export Receipts (.CSV)
+          </button>
+        </div>
+
+        <div class="bg-gradient-to-br from-indigo-600 to-slate-900 rounded-2xl p-4 text-white shadow-md space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
+              <i class="fa-solid fa-file-zipper text-base"></i>
+            </div>
+            <div>
+              <h2 class="text-xs font-bold">Download App (.ZIP)</h2>
+              <p class="text-[10px] text-indigo-200">Full offline bundle via JSZip</p>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-200 leading-relaxed">
+            Packages this entire running web app (<code class="bg-white/10 px-1 rounded">index.html</code>), a <code class="bg-white/10 px-1 rounded">README.txt</code>, and your current <code class="bg-white/10 px-1 rounded">expenses_export.csv</code> into one downloadable ZIP file.
+          </p>
+          <button onclick="downloadAppZip()" class="w-full py-2.5 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 text-xs font-bold shadow-sm transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-box-archive"></i> Download SnapLedger_App.zip
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-slate-800">Summary Total</p>
+            <p class="text-[10px] text-slate-500">All recorded expenses</p>
+          </div>
+          <span class="text-base font-extrabold text-slate-900">${formatCurrency(total)}</span>
+        </div>
+      `;
+    }
+
+    function render() {
+      const container = document.getElementById('app-content');
+      if (state.activeTab === 'dashboard') container.innerHTML = renderDashboard();
+      else if (state.activeTab === 'scan') container.innerHTML = renderScan();
+      else if (state.activeTab === 'receipts') container.innerHTML = renderReceipts();
+      else if (state.activeTab === 'export') container.innerHTML = renderExport();
+    }
+
+    // Initialize App
+    window.addEventListener('DOMContentLoaded', () => {
+      render();
+    });
+  </script>
+</body>
+</html>
